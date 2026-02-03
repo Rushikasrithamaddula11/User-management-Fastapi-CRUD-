@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #141419;
+    --surface-hover: #1e1e26;
+    --border: #2a2a35;
+    --blue: #3b82f6;
+    --blue-hover: #2563eb;
+    --blue-glow: rgba(59,130,246,0.25);
+    --text: #e8e8ec;
+    --text-muted: #7a7a8a;
+    --red: #ef4444;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 60px 20px;
+  }
+  body::before {
+    content:'';
+    position:fixed; top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, transparent, var(--blue), transparent);
+    z-index:10;
+  }
+
+  .container { width:100%; max-width:480px; }
+
+  /* Header */
+  .header { margin-bottom:36px; }
+  .header h1 {
+    font-family:'Space Mono',monospace;
+    font-size:1.6rem; font-weight:700;
+    letter-spacing:-0.5px; color:#fff;
+  }
+  .header p {
+    color:var(--text-muted); font-size:0.82rem;
+    margin-top:6px; font-weight:300;
+  }
+
+  /* Form Card */
+  .form-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:24px; margin-bottom:28px;
+    transition:border-color .3s, box-shadow .3s;
+  }
+  .form-card:focus-within {
+    border-color:var(--blue);
+    box-shadow:0 0 0 3px var(--blue-glow);
+  }
+
+  .form-row { display:flex; gap:10px; }
+  .form-row .input-wrap { flex:1; }
+  .form-row .input-wrap.age-wrap { flex:0 0 100px; }
+
+  .input-wrap { margin-bottom:12px; }
+  .input-wrap label {
+    display:block; font-size:0.7rem;
+    text-transform:uppercase; letter-spacing:1px;
+    color:var(--text-muted); margin-bottom:6px; font-weight:500;
+  }
+
+  input {
+    width:100%; background:var(--bg);
+    border:1px solid var(--border); border-radius:8px;
+    padding:10px 14px; color:var(--text);
+    font-size:0.88rem; font-family:'Inter',sans-serif;
+    outline:none; transition:border-color .2s, box-shadow .2s;
+  }
+  input::placeholder { color:var(--text-muted); opacity:.5; }
+  input:focus {
+    border-color:var(--blue);
+    box-shadow:0 0 0 3px var(--blue-glow);
+  }
+  input[type="number"]::-webkit-inner-spin-button { opacity:.3; }
+
+  /* Buttons */
+  .btn {
+    display:inline-flex; align-items:center; justify-content:center;
+    gap:6px; padding:10px 18px; border:none; border-radius:8px;
+    cursor:pointer; font-size:0.82rem; font-weight:500;
+    font-family:'Inter',sans-serif; white-space:nowrap;
+    transition:background .2s, transform .1s, box-shadow .2s, color .2s, border-color .2s;
+  }
+  .btn:active { transform:scale(0.96); }
+
+  .btn-primary {
+    width:100%; background:var(--blue); color:#fff;
+    margin-top:4px; box-shadow:0 4px 14px var(--blue-glow);
+  }
+  .btn-primary:hover {
+    background:var(--blue-hover);
+    box-shadow:0 4px 20px rgba(59,130,246,.4);
+  }
+
+  .btn-edit {
+    background:transparent; border:1px solid var(--blue);
+    color:var(--blue); padding:6px 14px; font-size:0.75rem;
+  }
+  .btn-edit:hover { background:var(--blue); color:#fff; }
+
+  .btn-delete {
+    background:transparent; border:1px solid var(--border);
+    color:var(--text-muted); padding:6px 14px; font-size:0.75rem;
+  }
+  .btn-delete:hover { border-color:var(--red); color:var(--red); }
+
+  /* Section Label */
+  .section-label {
+    font-size:0.68rem; text-transform:uppercase;
+    letter-spacing:1.4px; color:var(--text-muted);
+    font-weight:500; margin-bottom:12px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .section-label::after {
+    content:''; flex:1; height:1px; background:var(--border);
+  }
+
+  /* User Cards */
+  .user-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:10px; padding:16px 18px; margin-bottom:10px;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px; transition:border-color .2s, background .2s;
+    animation:slideIn .25s ease;
+  }
+  .user-card:hover {
+    border-color:rgba(59,130,246,.35);
+    background:var(--surface-hover);
+  }
+  @keyframes slideIn {
+    from { opacity:0; transform:translateY(6px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  .user-info { min-width:0; }
+  .user-name {
+    font-weight:600; font-size:0.92rem; color:#fff;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .user-details {
+    font-size:0.77rem; color:var(--text-muted); margin-top:3px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .age-badge {
+    display:inline-block;
+    background:rgba(59,130,246,.12); color:var(--blue);
+    padding:1px 7px; border-radius:20px;
+    font-size:0.7rem; margin-left:8px; font-weight:500;
+  }
+  .user-actions { display:flex; gap:6px; flex-shrink:0; }
+
+  /* Empty State */
+  .empty-state {
+    text-align:center; padding:40px 20px;
+    color:var(--text-muted); font-size:0.82rem;
+  }
+  .empty-state .icon { font-size:2rem; opacity:.3; margin-bottom:10px; }
+
+  /* Edit Indicator */
+  .edit-indicator {
+    display:none; align-items:center; gap:8px;
+    background:rgba(59,130,246,.08);
+    border:1px solid rgba(59,130,246,.25);
+    border-radius:8px; padding:8px 12px;
+    margin-bottom:14px; font-size:0.76rem; color:var(--blue);
+  }
+  .edit-indicator.visible { display:flex; }
+  .edit-indicator .dot {
+    width:7px; height:7px; background:var(--blue);
+    border-radius:50%; animation:pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%,100%{ opacity:1; } 50%{ opacity:.3; }
+  }
+  .edit-indicator .cancel {
+    margin-left:auto; background:none; border:none;
+    color:var(--text-muted); cursor:pointer;
+    font-size:0.9rem; line-height:1; padding:0;
+    transition:color .2s;
+  }
+  .edit-indicator .cancel:hover { color:var(--text); }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>User Management</h1>
+    <p>Create, update, and manage your users</p>
+  </div>
+
+  <div class="form-card">
+    <div class="edit-indicator" id="editIndicator">
+      <span class="dot"></span>
+      Editing user
+      <button class="cancel" onclick="cancelEdit()">✕</button>
+    </div>
+
+    <div class="form-row">
+      <div class="input-wrap">
+        <label>Name</label>
+        <input id="name" placeholder="John Doe">
+      </div>
+      <div class="input-wrap age-wrap">
+        <label>Age</label>
+        <input id="age" type="number" placeholder="25">
+      </div>
+    </div>
+    <div class="input-wrap">
+      <label>Email</label>
+      <input id="email" placeholder="john@example.com">
+    </div>
+    <button class="btn btn-primary" onclick="submitUser()">
+      <span id="btnIcon">+</span>
+      <span id="btnText">Add User</span>
+    </button>
+  </div>
+
+  <div class="section-label">Users</div>
+  <div id="users"></div>
+</div>
+
+<script>
+  const API      = "http://127.0.0.1:8000";
+  let   editId   = null;
+  const usersDiv = document.getElementById("users");
+  const editInd  = document.getElementById("editIndicator");
+  const btnText  = document.getElementById("btnText");
+  const btnIcon  = document.getElementById("btnIcon");
+
+  /* ── Submit (Create / Update) ── */
+  async function submitUser() {
+    const nameVal  = document.getElementById("name").value.trim();
+    const emailVal = document.getElementById("email").value.trim();
+    const ageVal   = Number(document.getElementById("age").value);
+
+    if (!nameVal || !emailVal || isNaN(ageVal) || ageVal <= 0) {
+      alert("Please fill all fields correctly.");
+      return;
+    }
+
+    const user = { name: nameVal, email: emailVal, age: ageVal };
+
+    if (editId) {
+      await fetch(`${API}/update-user/${editId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(user)
+      });
+      editId = null;
+      setEditMode(false);
+    } else {
+      await fetch(`${API}/add-user`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(user)
+      });
+    }
+
+    document.getElementById("name").value  = "";
+    document.getElementById("email").value = "";
+    document.getElementById("age").value   = "";
+    loadUsers();
+  }
+
+  /* ── Load & Render ── */
+  async function loadUsers() {
+    const res   = await fetch(`${API}/users`);
+    const users = await res.json();
+    usersDiv.innerHTML = "";
+
+    if (users.length === 0) {
+      usersDiv.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">☁</div>
+          No users yet — add one above.
+        </div>`;
+      return;
+    }
+
+    users.forEach(u => {
+      usersDiv.innerHTML += `
+        <div class="user-card">
+          <div class="user-info">
+            <div class="user-name">${esc(u.name)}</div>
+            <div class="user-details">
+              ${esc(u.email)}
+              <span class="age-badge">${u.age} yrs</span>
+            </div>
+          </div>
+          <div class="user-actions">
+            <button class="btn btn-edit"   onclick="editUser('${u.id}','${escJs(u.name)}','${escJs(u.email)}',${u.age})">Edit</button>
+            <button class="btn btn-delete" onclick="deleteUser('${u.id}')">Delete</button>
+          </div>
+        </div>`;
+    });
+  }
+
+  /* ── Edit ── */
+  function editUser(id, n, e, a) {
+    editId = id;
+    document.getElementById("name").value  = n;
+    document.getElementById("email").value = e;
+    document.getElementById("age").value   = a;
+    setEditMode(true);
+    document.getElementById("name").focus();
+  }
+
+  function cancelEdit() {
+    editId = null;
+    document.getElementById("name").value  = "";
+    document.getElementById("email").value = "";
+    document.getElementById("age").value   = "";
+    setEditMode(false);
+  }
+
+  function setEditMode(on) {
+    editInd.classList.toggle("visible", on);
+    btnText.textContent = on ? "Update User" : "Add User";
+    btnIcon.textContent = on ? "✓" : "+";
+  }
+
+  /* ── Delete ── */
+  async function deleteUser(id) {
+    await fetch(`${API}/delete-user/${id}`, { method: "DELETE" });
+    loadUsers();
+  }
+
+  /* ── Helpers ── */
+  function esc(s) {
+    return String(s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+      .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function escJs(s) {
+    return String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+  }
+
+  loadUsers();
+</script>
+</body>
+</html>
